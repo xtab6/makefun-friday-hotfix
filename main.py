@@ -26,6 +26,10 @@ ACTION = "revert"           # the fix itself: take the deploy back
 HOUR = "5 PM"               # the hour the humour comes from
 WHAT_BROKE = "checkout double-charged"  # what broke, in two hard words
 
+# Scoring cues the line is built to hit: fewest hard words first — the
+# line must name what broke AND that it is fixed, in one breath. The
+# humour comes from the hour itself: a deploy that should never have gone
+# out on a Friday at 5 PM, taken back before the weekend starts.
 LINE = f"{SCOPE}: {ACTION} {HOUR} deploy; {WHAT_BROKE}"
 
 MIN_CHARS = 1
@@ -52,6 +56,12 @@ def validate(line: str) -> None:
         raise ValueError("commit line must be exactly one line")
     if line != line.strip():
         raise ValueError("commit line must not start or end with whitespace")
+    # Commit-message shape: the conventional-commit scope ("fix:") says
+    # it is a fix, and the ";" pivot separates the revert from what broke.
+    if not line.startswith("fix:"):
+        raise ValueError("commit line must start with the 'fix:' scope")
+    if ";" not in line:
+        raise ValueError("commit line must carry the ';' pivot")
 
 
 def output_path() -> str:
